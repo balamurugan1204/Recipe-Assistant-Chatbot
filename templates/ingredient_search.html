@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Pantry Matcher - Cook with What You Have{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Sidebar / Pantry Input Panel -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm p-4" style="border-radius: 20px; background: white;">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="brand-icon" style="background: #FEF3C7; color: #D97706;">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <h4 class="fw-bold mb-0">Your Fridge Items</h4>
+                </div>
+                <p class="text-muted small mb-3">
+                    Add ingredients you have at home. Our Inverted Index will compute the closest matching recipes with missing items calculated.
+                </p>
+
+                <!-- Input to add item -->
+                <div class="input-group mb-3">
+                    <input type="text" id="pantryInput" class="form-control" placeholder="Type ingredient (e.g. rice)..." style="border-radius: 9999px 0 0 9999px;">
+                    <button id="addPantryBtn" class="btn btn-primary-custom" style="border-radius: 0 9999px 9999px 0; padding: 6px 16px;">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+
+                <!-- Quick Staple Chips -->
+                <div class="mb-3">
+                    <small class="text-muted fw-bold d-block mb-2 text-uppercase" style="font-size: 0.72rem;">Quick Add Staples:</small>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for item in ['Rice', 'Onion', 'Tomato', 'Potato', 'Garlic', 'Eggs', 'Paneer', 'Chicken', 'Dal', 'Cheese', 'Milk', 'Butter'] %}
+                        <button type="button" class="btn btn-light btn-sm rounded-pill staple-chip" data-item="{{ item }}">
+                            + {{ item }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Active Pantry Items -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small fw-bold text-dark">Selected Ingredients (<span id="pantryCount">0</span>):</span>
+                        <button id="clearPantryBtn" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">Clear All</button>
+                    </div>
+                    <div id="pantryBadgeContainer" class="d-flex flex-wrap gap-2 p-3 bg-light rounded-3" style="min-height: 80px;">
+                        <span class="text-muted small" id="emptyPantryText">No ingredients added yet. Click above or type to add!</span>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Min Match Percentage: <span id="matchPercentLabel" class="text-primary">30%</span></label>
+                    <input type="range" class="form-range" id="minMatchRange" min="10" max="100" value="30" step="5">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold">Dietary Filter:</label>
+                    <select id="pantryDietFilter" class="form-select rounded-pill">
+                        <option value="all">All Diets</option>
+                        <option value="Vegetarian">Vegetarian Only</option>
+                        <option value="Non-Vegetarian">Non-Vegetarian</option>
+                        <option value="Vegan">Vegan</option>
+                    </select>
+                </div>
+
+                <button id="findRecipesBtn" class="btn btn-primary-custom w-100 justify-content-center py-2">
+                    <i class="fas fa-search"></i> Find Matching Recipes
+                </button>
+            </div>
+        </div>
+
+        <!-- Matching Recipes Results -->
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">Matched Dishes</h4>
+                <span id="resultsCountBadge" class="badge bg-secondary rounded-pill">0 Matches Found</span>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingIndicator" class="text-center py-5 d-none">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="text-muted mt-2">Computing pantry overlap with Inverted Index...</p>
+            </div>
+
+            <!-- Results Grid -->
+            <div class="row g-3" id="recipesResultsGrid">
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-carrot fa-3x text-muted mb-3 opacity-50"></i>
+                    <h5 class="text-muted">Select or enter ingredients on the left to view recipe matches!</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const pantry = new Set(['rice', 'onion', 'tomato']);
+    const input = document.getElementById('pantryInput');
+    const addBtn = document.getElementById('addPantryBtn');
+    const badgeContainer = document.getElementById('pantryBadgeContainer');
+    const emptyText = document.getElementById('emptyPantryText');
+    const countBadge = document.getElementById('pantryCount');
+    const clearBtn = document.getElementById('clearPantryBtn');
+    const findBtn = document.getElementById('findRecipesBtn');
+    const minMatchRange = document.getElementById('minMatchRange');
+    const matchLabel = document.getElementById('matchPercentLabel');
+    const dietFilter = document.getElementById('pantryDietFilter');
+    const resultsGrid = document.getElementById('recipesResultsGrid');
+    const resultsCount = document.getElementById('resultsCountBadge');
+    const loader = document.getElementById('loadingIndicator');
+
+    minMatchRange.addEventListener('input', (e) => {
+        matchLabel.innerText = e.target.value + '%';
+    });
+
+    function renderBadges() {
+        countBadge.innerText = pantry.size;
+        if (pantry.size === 0) {
+            badgeContainer.innerHTML = '<span class="text-muted small" id="emptyPantryText">No ingredients added yet. Click above or type to add!</span>';
+            return;
+        }
+
+        badgeContainer.innerHTML = Array.from(pantry).map(item => `
+            <span class="badge bg-white text-dark border px-3 py-2 rounded-pill shadow-sm d-inline-flex align-items-center gap-2">
+                <span>${escapeHtml(item)}</span>
+                <i class="fas fa-times text-danger" style="cursor: pointer;" onclick="removeIngredient('${escapeHtml(item)}')"></i>
+            </span>
+        `).join('');
+    }
+
+    window.removeIngredient = (item) => {
+        pantry.delete(item.toLowerCase());
+        renderBadges();
+    };
+
+    function addIngredient(item) {
+        const clean = item.trim().toLowerCase();
+        if (clean) {
+            pantry.add(clean);
+            renderBadges();
+        }
+    }
+
+    addBtn.addEventListener('click', () => {
+        if (input.value) {
+            addIngredient(input.value);
+            input.value = '';
+        }
+    });
+
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            if (input.value) {
+                addIngredient(input.value);
+                input.value = '';
+            }
+        }
+    });
+
+    document.querySelectorAll('.staple-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+            addIngredient(btn.dataset.item);
+        });
+    });
+
+    clearBtn.addEventListener('click', () => {
+        pantry.clear();
+        renderBadges();
+    });
+
+    // Execute Pantry Match API
+    async function searchPantry() {
+        if (pantry.size === 0) {
+            showToast('Please add at least 1 ingredient', 'fa-exclamation-circle text-warning');
+            return;
+        }
+
+        loader.classList.remove('d-none');
+        resultsGrid.innerHTML = '';
+
+        try {
+            const res = await fetch('/api/v1/pantry/match', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    ingredients: Array.from(pantry),
+                    min_match: parseFloat(minMatchRange.value),
+                    diet: dietFilter.value,
+                    limit: 15
+                })
+            });
+            const data = await res.json();
+            loader.classList.add('d-none');
+
+            if (data.status === 'success') {
+                resultsCount.innerText = `${data.total_matches} Matches`;
+
+                if (data.matches.length === 0) {
+                    resultsGrid.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <i class="fas fa-search fa-3x text-muted mb-3 opacity-50"></i>
+                            <h5 class="text-muted">No dishes matched with ${minMatchRange.value}% overlap. Try lowering the slider or adding more ingredients!</h5>
+                        </div>
+                    `;
+                    return;
+                }
+
+                resultsGrid.innerHTML = data.matches.map(m => {
+                    const r = m.recipe;
+                    const matchedBadges = m.matched_ingredients.map(i => `
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill" style="font-size: 0.72rem;">✓ ${escapeHtml(i)}</span>
+                    `).join(' ');
+
+                    const missingBadges = m.missing_ingredients.slice(0, 4).map(i => `
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill" style="font-size: 0.72rem;">+ ${escapeHtml(i)}</span>
+                    `).join(' ');
+
+                    return `
+                        <div class="col-md-6">
+                            <div class="card border-0 shadow-sm p-3 h-100" style="border-radius: 16px; background: white;">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="fw-bold mb-0 text-dark">${escapeHtml(r.food_name)}</h5>
+                                    <span class="badge bg-primary rounded-pill px-2 py-1">${m.match_percentage}% Match</span>
+                                </div>
+                                <div class="text-muted small mb-2">
+                                    <span><i class="far fa-clock me-1"></i>${r.cooking_time} mins</span> • 
+                                    <span>🔥 ${r.calories} kcal</span> • 
+                                    <span class="badge-tag badge-diet">${escapeHtml(r.dietary_preference)}</span>
+                                </div>
+
+                                <div class="mb-2">
+                                    <small class="text-muted fw-bold d-block mb-1" style="font-size: 0.7rem;">YOU HAVE:</small>
+                                    <div class="d-flex flex-wrap gap-1">${matchedBadges}</div>
+                                </div>
+
+                                ${m.missing_ingredients.length > 0 ? `
+                                <div class="mb-3">
+                                    <small class="text-muted fw-bold d-block mb-1" style="font-size: 0.7rem;">MISSING:</small>
+                                    <div class="d-flex flex-wrap gap-1">${missingBadges} ${m.missing_ingredients.length > 4 ? `<span class="badge bg-light text-dark rounded-pill">+${m.missing_ingredients.length - 4} more</span>` : ''}</div>
+                                </div>
+                                ` : ''}
+
+                                <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                                    <a href="/recipe/${r.id}" class="btn btn-sm btn-outline-secondary rounded-pill w-50">Details</a>
+                                    <a href="/recipe/${r.id}/cook" class="btn btn-sm btn-primary-custom rounded-pill w-50 justify-content-center">Cook Now</a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        } catch (err) {
+            loader.classList.add('d-none');
+            console.error('Pantry error:', err);
+            showToast('Failed to compute pantry matches', 'fa-exclamation-triangle');
+        }
+    }
+
+    findBtn.addEventListener('click', searchPantry);
+
+    // Initial render
+    renderBadges();
+    searchPantry();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{{ selected_diet }} Recipes - Recipe Assistant AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header with clean 2-option filter switch -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h3 class="fw-bold mb-1">{{ selected_diet }} Dishes</h3>
+            <p class="text-muted small mb-0">Showing filtered dishes matching your dietary preference.</p>
+        </div>
+
+        <!-- STRICT TWO-FILTER SWITCH: Vegetarian and Non-Vegetarian ONLY -->
+        <div class="btn-group p-1 bg-white shadow-sm border rounded-pill" role="group">
+            <a href="{{ url_for('views.dietary_filter', diet='Vegetarian') }}"
+               class="btn btn-sm rounded-pill px-3 py-2 fw-semibold {% if selected_diet == 'Vegetarian' %}btn-success text-white shadow-sm{% else %}btn-light text-dark{% endif %}">
+                <i class="fas fa-leaf me-1"></i> Vegetarian ({{ veg_count }})
+            </a>
+            <a href="{{ url_for('views.dietary_filter', diet='Non-Vegetarian') }}"
+               class="btn btn-sm rounded-pill px-3 py-2 fw-semibold {% if selected_diet == 'Non-Vegetarian' %}btn-danger text-white shadow-sm{% else %}btn-light text-dark{% endif %}">
+                <i class="fas fa-drumstick-bite me-1"></i> Non-Vegetarian ({{ non_veg_count }})
+            </a>
+        </div>
+    </div>
+
+    <!-- Recipes Grid (Clean & Decluttered) -->
+    <div class="row g-3">
+        {% for r in recipes %}
+        <div class="col-lg-3 col-md-4 col-sm-6 col-recipe">
+            <div class="recipe-card">
+                <div class="recipe-card-img-wrap">
+                    <img src="{{ url_for('static', filename='recipe.png') }}" alt="{{ r.food_name }}" class="recipe-card-img">
+                    <span class="recipe-badge-time">
+                        <i class="far fa-clock me-1"></i>{{ r.cooking_time }}m
+                    </span>
+                    <button class="recipe-fav-btn" data-recipe-id="{{ r.id }}" data-recipe-name="{{ r.food_name }}" title="Save to favorites">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+
+                <div class="recipe-card-body">
+                    <div class="recipe-diet-indicator">
+                        <span class="diet-dot {% if 'non' in r.dietary_preference|lower %}non-veg{% else %}veg{% endif %}"></span>
+                        <span class="text-muted">{{ r.category }}</span>
+                    </div>
+
+                    <h5 class="recipe-card-title">{{ r.food_name }}</h5>
+
+                    <div class="recipe-meta-line">
+                        <span>🔥 {{ r.calories }} kcal</span>
+                        <span>•</span>
+                        <span>💪 {{ r.protein }}g pro</span>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                        <a href="{{ url_for('views.recipe_details', recipe_id=r.id) }}" class="btn btn-secondary-custom btn-sm flex-grow-1 text-center justify-content-center">
+                            Details
+                        </a>
+                        <a href="{{ url_for('views.cooking_mode', recipe_id=r.id) }}" class="btn btn-primary-custom btn-sm flex-grow-1 text-center justify-content-center">
+                            <i class="fas fa-play"></i> Cook
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">No dishes found matching {{ selected_diet }}.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Quick Recipes - Recipe Assistant AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h3 class="fw-bold mb-1">{{ bucket_label }}</h3>
+            <p class="text-muted small mb-0">Browse dishes grouped by exact preparation and cooking time intervals.</p>
+        </div>
+
+        <!-- Distinct Non-Overlapping Time Interval Buttons -->
+        <div class="btn-group p-1 bg-white shadow-sm border rounded-pill" role="group">
+            <a href="{{ url_for('views.quick_recipes', bucket='under-15') }}"
+               class="btn btn-sm rounded-pill px-3 py-2 fw-semibold {% if active_bucket == 'under-15' %}btn-primary text-white shadow-sm{% else %}btn-light text-dark{% endif %}">
+                ⚡ &lt; 15 Mins ({{ counts['under-15'] }})
+            </a>
+            <a href="{{ url_for('views.quick_recipes', bucket='15-30') }}"
+               class="btn btn-sm rounded-pill px-3 py-2 fw-semibold {% if active_bucket == '15-30' %}btn-primary text-white shadow-sm{% else %}btn-light text-dark{% endif %}">
+                ⏱️ 15 – 30 Mins ({{ counts['15-30'] }})
+            </a>
+            <a href="{{ url_for('views.quick_recipes', bucket='30-45') }}"
+               class="btn btn-sm rounded-pill px-3 py-2 fw-semibold {% if active_bucket == '30-45' %}btn-primary text-white shadow-sm{% else %}btn-light text-dark{% endif %}">
+                🍲 30 – 45 Mins ({{ counts['30-45'] }})
+            </a>
+            <a href="{{ url_for('views.quick_recipes', bucket='over-45') }}"
+               class="btn btn-sm rounded-pill px-3 py-2 fw-semibold {% if active_bucket == 'over-45' %}btn-primary text-white shadow-sm{% else %}btn-light text-dark{% endif %}">
+                👨‍🍳 45+ Mins ({{ counts['over-45'] }})
+            </a>
+        </div>
+    </div>
+
+    <!-- Recipes Grid (Clean & Decluttered) -->
+    <div class="row g-3">
+        {% for r in recipes %}
+        <div class="col-lg-3 col-md-4 col-sm-6 col-recipe">
+            <div class="recipe-card">
+                <div class="recipe-card-img-wrap">
+                    <img src="{{ url_for('static', filename='recipe.png') }}" alt="{{ r.food_name }}" class="recipe-card-img">
+                    <span class="recipe-badge-time">
+                        <i class="far fa-clock me-1"></i>{{ r.cooking_time }}m
+                    </span>
+                    <button class="recipe-fav-btn" data-recipe-id="{{ r.id }}" data-recipe-name="{{ r.food_name }}" title="Save to favorites">
+                        <i class="far fa-heart"></i>
+                    </button>
+                </div>
+
+                <div class="recipe-card-body">
+                    <div class="recipe-diet-indicator">
+                        <span class="diet-dot {% if 'non' in r.dietary_preference|lower %}non-veg{% else %}veg{% endif %}"></span>
+                        <span class="text-muted">{{ r.category }}</span>
+                    </div>
+
+                    <h5 class="recipe-card-title">{{ r.food_name }}</h5>
+
+                    <div class="recipe-meta-line">
+                        <span>🔥 {{ r.calories }} kcal</span>
+                        <span>•</span>
+                        <span>💪 {{ r.protein }}g pro</span>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                        <a href="{{ url_for('views.recipe_details', recipe_id=r.id) }}" class="btn btn-secondary-custom btn-sm flex-grow-1 text-center justify-content-center">
+                            Details
+                        </a>
+                        <a href="{{ url_for('views.cooking_mode', recipe_id=r.id) }}" class="btn btn-primary-custom btn-sm flex-grow-1 text-center justify-content-center">
+                            <i class="fas fa-play"></i> Cook
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">No recipes found for this duration.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

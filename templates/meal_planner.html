@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Macro Meal Planner - Recipe Assistant AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <span class="text-uppercase fw-bold text-primary small">Heuristic Optimization Engine</span>
+            <h2 class="fw-bold mb-1">Algorithmic Daily Meal Planner</h2>
+            <p class="text-muted mb-0">Set your caloric & macronutrient targets to generate a nutritionally balanced 3-meal schedule.</p>
+        </div>
+        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+            <button id="exportGroceryBtn" class="btn btn-secondary-custom btn-sm">
+                <i class="fas fa-shopping-cart text-success me-1"></i> Export Grocery List
+            </button>
+        </div>
+    </div>
+
+    <!-- Controls Panel -->
+    <div class="card border-0 shadow-sm p-4 mb-4" style="border-radius: 20px; background: white;">
+        <div class="row g-4 align-items-center">
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">Target Daily Calories: <span id="calLabel" class="text-primary fw-bold">2000 kcal</span></label>
+                <input type="range" class="form-range" id="calRange" min="1200" max="3500" step="50" value="2000">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-bold">Target Protein: <span id="proLabel" class="text-success fw-bold">75 g</span></label>
+                <input type="range" class="form-range" id="proRange" min="40" max="180" step="5" value="75">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold">Diet:</label>
+                <select id="dietSelect" class="form-select rounded-pill form-select-sm">
+                    <option value="all">All Diets</option>
+                    <option value="Vegetarian">Vegetarian</option>
+                    <option value="Non-Vegetarian">Non-Vegetarian</option>
+                    <option value="Vegan">Vegan</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small d-none d-md-block">&nbsp;</label>
+                <button id="generatePlanBtn" class="btn btn-primary-custom w-100 justify-content-center btn-sm py-2">
+                    <i class="fas fa-sync-alt"></i> Optimize
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generated Meals Grid -->
+    <div class="row g-4 mb-4">
+        <!-- Morning Meal -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 position-relative overflow-hidden" style="border-radius: 20px; background: white;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-1 rounded-pill fw-bold">
+                        <i class="fas fa-sun me-1"></i> Breakfast
+                    </span>
+                    <span class="text-muted small" id="morningTime">20m</span>
+                </div>
+                <h5 class="fw-bold mb-1" id="morningTitle">Loading...</h5>
+                <p class="text-muted small mb-3" id="morningCategory">South Indian</p>
+
+                <div class="macro-strip mb-3">
+                    <div class="macro-item"><span class="macro-val" id="morningCal">0</span><span class="macro-lbl">kcal</span></div>
+                    <div class="macro-item"><span class="macro-val" id="morningPro">0g</span><span class="macro-lbl">Protein</span></div>
+                    <div class="macro-item"><span class="macro-val" id="morningCarb">0g</span><span class="macro-lbl">Carbs</span></div>
+                    <div class="macro-item"><span class="macro-val" id="morningFat">0g</span><span class="macro-lbl">Fats</span></div>
+                </div>
+
+                <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                    <a id="morningLink" href="#" class="btn btn-sm btn-outline-secondary rounded-pill w-50">Details</a>
+                    <a id="morningCook" href="#" class="btn btn-sm btn-primary-custom rounded-pill w-50 justify-content-center">Cook</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Afternoon Meal -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 position-relative overflow-hidden" style="border-radius: 20px; background: white;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill fw-bold">
+                        <i class="fas fa-cloud-sun me-1"></i> Lunch
+                    </span>
+                    <span class="text-muted small" id="afternoonTime">35m</span>
+                </div>
+                <h5 class="fw-bold mb-1" id="afternoonTitle">Loading...</h5>
+                <p class="text-muted small mb-3" id="afternoonCategory">Curry / Rice</p>
+
+                <div class="macro-strip mb-3">
+                    <div class="macro-item"><span class="macro-val" id="afternoonCal">0</span><span class="macro-lbl">kcal</span></div>
+                    <div class="macro-item"><span class="macro-val" id="afternoonPro">0g</span><span class="macro-lbl">Protein</span></div>
+                    <div class="macro-item"><span class="macro-val" id="afternoonCarb">0g</span><span class="macro-lbl">Carbs</span></div>
+                    <div class="macro-item"><span class="macro-val" id="afternoonFat">0g</span><span class="macro-lbl">Fats</span></div>
+                </div>
+
+                <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                    <a id="afternoonLink" href="#" class="btn btn-sm btn-outline-secondary rounded-pill w-50">Details</a>
+                    <a id="afternoonCook" href="#" class="btn btn-sm btn-primary-custom rounded-pill w-50 justify-content-center">Cook</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Night Meal -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 position-relative overflow-hidden" style="border-radius: 20px; background: white;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-dark-subtle text-dark border border-dark-subtle px-3 py-1 rounded-pill fw-bold">
+                        <i class="fas fa-moon me-1"></i> Dinner
+                    </span>
+                    <span class="text-muted small" id="nightTime">25m</span>
+                </div>
+                <h5 class="fw-bold mb-1" id="nightTitle">Loading...</h5>
+                <p class="text-muted small mb-3" id="nightCategory">Light & Wholesome</p>
+
+                <div class="macro-strip mb-3">
+                    <div class="macro-item"><span class="macro-val" id="nightCal">0</span><span class="macro-lbl">kcal</span></div>
+                    <div class="macro-item"><span class="macro-val" id="nightPro">0g</span><span class="macro-lbl">Protein</span></div>
+                    <div class="macro-item"><span class="macro-val" id="nightCarb">0g</span><span class="macro-lbl">Carbs</span></div>
+                    <div class="macro-item"><span class="macro-val" id="nightFat">0g</span><span class="macro-lbl">Fats</span></div>
+                </div>
+
+                <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                    <a id="nightLink" href="#" class="btn btn-sm btn-outline-secondary rounded-pill w-50">Details</a>
+                    <a id="nightCook" href="#" class="btn btn-sm btn-primary-custom rounded-pill w-50 justify-content-center">Cook</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Macro Summary Card -->
+    <div class="card border-0 shadow-sm p-4" style="border-radius: 20px; background: white;">
+        <h5 class="fw-bold mb-3"><i class="fas fa-chart-pie text-primary me-2"></i>Daily Nutritional Aggregation</h5>
+        <div class="row align-items-center">
+            <div class="col-md-4 text-center">
+                <div style="max-height: 190px; position: relative;" class="d-flex justify-content-center">
+                    <canvas id="planMacroChart" style="max-height: 190px; max-width: 190px;"></canvas>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="row g-3 text-center">
+                    <div class="col-sm-3 col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="text-muted small d-block">TOTAL CALORIES</span>
+                            <span class="fw-bold fs-4 text-dark" id="totalCal">0</span>
+                            <small class="text-muted d-block">Target: <span id="targetCalDisplay">2000</span></small>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="text-muted small d-block">TOTAL PROTEIN</span>
+                            <span class="fw-bold fs-4 text-success" id="totalPro">0g</span>
+                            <small class="text-muted d-block">Target: <span id="targetProDisplay">75g</span></small>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="text-muted small d-block">TOTAL CARBS</span>
+                            <span class="fw-bold fs-4 text-warning" id="totalCarb">0g</span>
+                            <small class="text-muted d-block">Energy fuel</small>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 col-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <span class="text-muted small d-block">TOTAL FATS</span>
+                            <span class="fw-bold fs-4 text-danger" id="totalFat">0g</span>
+                            <small class="text-muted d-block">Healthy Lipids</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for 1-Click Grocery Shopping List -->
+<div class="modal fade" id="groceryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="fas fa-shopping-basket text-success me-2"></i>Daily Grocery List</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small mb-3">All ingredients required across your Breakfast, Lunch, and Dinner schedule:</p>
+                <ul class="list-group list-group-flush" id="groceryListItems">
+                    <!-- Dynamic items -->
+                </ul>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light rounded-pill" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary-custom rounded-pill" onclick="window.print()">
+                    <i class="fas fa-print me-1"></i> Print / Save PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const calRange = document.getElementById('calRange');
+    const proRange = document.getElementById('proRange');
+    const dietSelect = document.getElementById('dietSelect');
+    const calLabel = document.getElementById('calLabel');
+    const proLabel = document.getElementById('proLabel');
+    const generateBtn = document.getElementById('generatePlanBtn');
+    const exportBtn = document.getElementById('exportGroceryBtn');
+
+    calRange.addEventListener('input', (e) => calLabel.innerText = e.target.value + ' kcal');
+    proRange.addEventListener('input', (e) => proLabel.innerText = e.target.value + ' g');
+
+    let currentPlan = null;
+    let macroChart = null;
+
+    const ctx = document.getElementById('planMacroChart').getContext('2d');
+    macroChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Protein', 'Carbs', 'Fats'],
+            datasets: [{
+                data: [30, 45, 25],
+                backgroundColor: ['#2A9D8F', '#F4A261', '#E76F51'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } } }
+        }
+    });
+
+    async function fetchMealPlan() {
+        try {
+            const res = await fetch('/api/v1/mealplan/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    target_calories: parseFloat(calRange.value),
+                    target_protein: parseFloat(proRange.value),
+                    diet: dietSelect.value
+                })
+            });
+            const data = await res.json();
+
+            if (data.status === 'success' && data.plan) {
+                currentPlan = data.plan;
+                renderPlan(currentPlan);
+            }
+        } catch (err) {
+            console.error('Plan error:', err);
+        }
+    }
+
+    function renderPlan(plan) {
+        const { morning, afternoon, night, totals, targets } = plan;
+
+        // Morning
+        document.getElementById('morningTitle').innerText = morning.food_name;
+        document.getElementById('morningCategory').innerText = `${morning.category} • ${morning.dietary_preference}`;
+        document.getElementById('morningTime').innerText = `${morning.cooking_time} mins`;
+        document.getElementById('morningCal').innerText = morning.calories;
+        document.getElementById('morningPro').innerText = `${morning.protein}g`;
+        document.getElementById('morningCarb').innerText = `${morning.carbohydrates}g`;
+        document.getElementById('morningFat').innerText = `${morning.fats}g`;
+        document.getElementById('morningLink').href = `/recipe/${morning.id}`;
+        document.getElementById('morningCook').href = `/recipe/${morning.id}/cook`;
+
+        // Afternoon
+        document.getElementById('afternoonTitle').innerText = afternoon.food_name;
+        document.getElementById('afternoonCategory').innerText = `${afternoon.category} • ${afternoon.dietary_preference}`;
+        document.getElementById('afternoonTime').innerText = `${afternoon.cooking_time} mins`;
+        document.getElementById('afternoonCal').innerText = afternoon.calories;
+        document.getElementById('afternoonPro').innerText = `${afternoon.protein}g`;
+        document.getElementById('afternoonCarb').innerText = `${afternoon.carbohydrates}g`;
+        document.getElementById('afternoonFat').innerText = `${afternoon.fats}g`;
+        document.getElementById('afternoonLink').href = `/recipe/${afternoon.id}`;
+        document.getElementById('afternoonCook').href = `/recipe/${afternoon.id}/cook`;
+
+        // Night
+        document.getElementById('nightTitle').innerText = night.food_name;
+        document.getElementById('nightCategory').innerText = `${night.category} • ${night.dietary_preference}`;
+        document.getElementById('nightTime').innerText = `${night.cooking_time} mins`;
+        document.getElementById('nightCal').innerText = night.calories;
+        document.getElementById('nightPro').innerText = `${night.protein}g`;
+        document.getElementById('nightCarb').innerText = `${night.carbohydrates}g`;
+        document.getElementById('nightFat').innerText = `${night.fats}g`;
+        document.getElementById('nightLink').href = `/recipe/${night.id}`;
+        document.getElementById('nightCook').href = `/recipe/${night.id}/cook`;
+
+        // Totals
+        document.getElementById('totalCal').innerText = totals.calories;
+        document.getElementById('totalPro').innerText = totals.protein + 'g';
+        document.getElementById('totalCarb').innerText = totals.carbohydrates + 'g';
+        document.getElementById('totalFat').innerText = totals.fats + 'g';
+        document.getElementById('targetCalDisplay').innerText = targets.calories;
+        document.getElementById('targetProDisplay').innerText = targets.protein + 'g';
+
+        // Update Chart
+        macroChart.data.datasets[0].data = [
+            totals.protein * 4,
+            totals.carbohydrates * 4,
+            totals.fats * 9
+        ];
+        macroChart.update();
+    }
+
+    generateBtn.addEventListener('click', fetchMealPlan);
+
+    // Grocery List Modal
+    exportBtn.addEventListener('click', () => {
+        if (!currentPlan) return;
+        const allIngs = new Set();
+        [currentPlan.morning, currentPlan.afternoon, currentPlan.night].forEach(meal => {
+            if (meal && meal.ingredients) {
+                meal.ingredients.split(',').forEach(i => allIngs.add(i.trim()));
+            }
+        });
+
+        const listEl = document.getElementById('groceryListItems');
+        listEl.innerHTML = Array.from(allIngs).map(item => `
+            <li class="list-group-item d-flex align-items-center px-0 py-2 border-bottom-dashed">
+                <input class="form-check-input me-3" type="checkbox">
+                <span>${escapeHtml(item)}</span>
+            </li>
+        `).join('');
+
+        const modal = new bootstrap.Modal(document.getElementById('groceryModal'));
+        modal.show();
+    });
+
+    fetchMealPlan();
+});
+</script>
+{% endblock %}

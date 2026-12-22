@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Culinary Science & Cooking Tips - Recipe Assistant AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-3 py-1 rounded-pill fw-bold">
+            Culinary Knowledge Base
+        </span>
+        <h2 class="fw-bold mt-2">Chef's Science & Kitchen Insights</h2>
+        <p class="text-muted">Master cooking techniques, ingredient chemistry, and dietary hacks.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: 20px;">
+                <div class="brand-icon mb-3" style="background: #FEF3C7; color: #D97706;">
+                    <i class="fas fa-egg"></i>
+                </div>
+                <h5 class="fw-bold">Baking Substitutions 101</h5>
+                <p class="text-muted small">
+                    Out of eggs or baking for a vegan guest? Replace 1 egg with 1/4 cup unsweetened applesauce, or 1 tbsp ground flaxseed soaked in 3 tbsp water. For buttermilk, add 1 tbsp vinegar to whole milk.
+                </p>
+                <div class="mt-auto pt-2">
+                    <button class="btn btn-sm btn-outline-warning rounded-pill" onclick="handleChipClick('What can I substitute for buttermilk?')">
+                        Ask AI Chef
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: 20px;">
+                <div class="brand-icon mb-3" style="background: #ECFDF5; color: #059669;">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <h5 class="fw-bold">The Science of Spice Blooming</h5>
+                <p class="text-muted small">
+                    Whole spices (mustard seeds, cumin, cardamom) release their essential fat-soluble flavor compounds when bloomed in warm ghee or oil for 30-45 seconds before adding onions and tomatoes.
+                </p>
+                <div class="mt-auto pt-2">
+                    <button class="btn btn-sm btn-outline-success rounded-pill" onclick="handleChipClick('How to bloom spices for curry?')">
+                        Ask AI Chef
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: 20px;">
+                <div class="brand-icon mb-3" style="background: #EFF6FF; color: #2563EB;">
+                    <i class="fas fa-dumbbell"></i>
+                </div>
+                <h5 class="fw-bold">High-Protein Meal Prep</h5>
+                <p class="text-muted small">
+                    Learn how combining lentils (dal) with whole grains (brown rice or millet) yields a complete amino acid profile, maximizing muscle synthesis on plant-based and vegetarian diets.
+                </p>
+                <div class="mt-auto pt-2">
+                    <button class="btn btn-sm btn-outline-primary rounded-pill" onclick="handleChipClick('High-protein vegetarian dinner under 30 mins')">
+                        Ask AI Chef
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

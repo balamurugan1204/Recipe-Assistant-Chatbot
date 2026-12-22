@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Recipe Assistant AI - Smart Culinary Companion{% endblock %}</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 & FontAwesome -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    <!-- Chart.js for Macro Visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom Design System -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+    <!-- Enhanced Top Navigation Bar -->
+    <nav class="navbar navbar-expand-xl app-navbar">
+        <div class="container-fluid px-lg-5 px-3">
+            <a class="navbar-brand" href="{{ url_for('views.home') }}">
+                <div class="brand-icon">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <span>Recipe<span class="brand-ai">AI</span></span>
+            </a>
+
+            <!-- Search Autocomplete in Navbar -->
+            <div class="nav-search-container d-none d-lg-block mx-3">
+                <i class="fas fa-search nav-search-icon"></i>
+                <input type="text" class="form-control nav-search-input autocomplete-input" placeholder="Search dishes (e.g. Dosa)...">
+            </div>
+
+            <button class="navbar-toggler border-0 p-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-label="Toggle navigation">
+                <i class="fas fa-bars text-dark fs-5"></i>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav ms-auto align-items-xl-center gap-1 my-2 my-xl-0">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'views.home' %}active{% endif %}" href="{{ url_for('views.home') }}">
+                            <i class="fas fa-home-alt"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'views.pantry_search' or 'pantry' in request.path or 'ingredient' in request.path or 'smart_suggestions' in request.path %}active{% endif %}" href="{{ url_for('views.pantry_search') }}">
+                            <i class="fas fa-box-open text-warning"></i> Pantry
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'views.dietary_filter' or 'dietary' in request.path %}active{% endif %}" href="{{ url_for('views.dietary_filter') }}">
+                            <i class="fas fa-seedling text-success"></i> Dietary
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'views.quick_recipes' or 'quick' in request.path %}active{% endif %}" href="{{ url_for('views.quick_recipes') }}">
+                            <i class="fas fa-bolt text-danger"></i> Quick Meals
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'views.meal_planner' or 'meal' in request.path %}active{% endif %}" href="{{ url_for('views.meal_planner') }}">
+                            <i class="fas fa-calendar-alt text-info"></i> Meal Planner
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'views.favourite_recipes' or 'favorite' in request.path or 'favourite' in request.path %}active{% endif %}" href="{{ url_for('views.favourite_recipes') }}">
+                            <i class="fas fa-heart text-danger"></i> Saved
+                        </a>
+                    </li>
+                    <li class="nav-item ms-xl-2 mt-2 mt-xl-0">
+                        <button class="nav-chef-btn text-nowrap" onclick="document.getElementById('chatFab').click()">
+                            <span class="me-1">✨</span> AI Chef
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Page Content -->
+    <main class="flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Persistent Floating AI Chef Chatbot Widget -->
+    <button id="chatFab" class="chat-fab" title="Ask AI Chef Assistant">
+        <i class="fas fa-robot"></i>
+        <span class="chat-fab-badge">AI</span>
+    </button>
+
+    <!-- Slide-in Chat Drawer -->
+    <div id="chatDrawer" class="chat-drawer">
+        <div class="chat-header">
+            <div class="chat-header-info">
+                <div class="chat-avatar">
+                    <span style="font-size: 1.15rem; line-height: 1;">👨‍🍳</span>
+                </div>
+                <div>
+                    <h6 class="chat-title">Chef AI Assistant</h6>
+                    <span class="chat-status">
+                        <span class="chat-status-dot"></span> Online • Hybrid NLP Engine
+                    </span>
+                </div>
+            </div>
+            <div class="chat-header-actions">
+                <button id="chatTtsToggle" class="chat-action-btn" title="Toggle Voice Response">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+                <button id="chatCloseBtn" class="chat-action-btn" title="Close Chat">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+            <!-- Messages inserted dynamically via JavaScript -->
+        </div>
+
+        <div id="chatSuggestions" class="chat-suggestions">
+            <span class="chat-chip" onclick="handleChipClick('What can I cook with eggs and tomatoes?')">🍳 Cook with eggs & tomatoes</span>
+            <span class="chat-chip" onclick="handleChipClick('High-protein vegetarian dinner under 30 mins')">💪 High-protein veg</span>
+            <span class="chat-chip" onclick="handleChipClick('What can I substitute for buttermilk?')">🥛 Substitute for buttermilk</span>
+        </div>
+
+        <div class="chat-input-bar">
+            <button id="chatMicBtn" class="chat-mic-btn" title="Speak to Chef (Speech-to-Text)">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <input id="chatInput" type="text" class="chat-input" placeholder="Ask Chef anything (e.g. 'I have paneer & rice')...">
+            <button id="chatSendBtn" class="chat-send-btn" title="Send message">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Simple, Neat & Professional Footer -->
+    <footer class="app-footer">
+        <div class="container-fluid px-lg-5 px-3">
+            <div class="footer-content-row d-flex flex-column flex-md-row align-items-center justify-content-between gap-3 pb-3">
+                <!-- Brand & Tagline -->
+                <div class="d-flex align-items-center gap-3">
+                    <div class="brand-icon" style="width: 32px; height: 32px; font-size: 0.95rem;">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <div>
+                        <div class="footer-brand mb-0" style="font-size: 1.15rem; line-height: 1.2;">Recipe<span class="brand-ai">AI</span></div>
+                        <span class="footer-tagline text-secondary" style="font-size: 0.8rem;">Smart Culinary Assistant</span>
+                    </div>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="footer-nav-links d-flex flex-wrap justify-content-center gap-3 gap-md-4 my-2 my-md-0">
+                    <a href="{{ url_for('views.home') }}" class="footer-simple-link">Home</a>
+                    <a href="{{ url_for('views.pantry_search') }}" class="footer-simple-link">Pantry</a>
+                    <a href="{{ url_for('views.dietary_filter') }}" class="footer-simple-link">Dietary</a>
+                    <a href="{{ url_for('views.quick_recipes') }}" class="footer-simple-link">Quick Meals</a>
+                    <a href="{{ url_for('views.meal_planner') }}" class="footer-simple-link">Meal Planner</a>
+                    <a href="{{ url_for('views.favourite_recipes') }}" class="footer-simple-link">Saved</a>
+                </nav>
+            </div>
+
+            <!-- Subbar Divider & Copyright -->
+            <div class="footer-subbar d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2 pt-3">
+                <div>
+                    <a href="#" class="footer-back-to-top text-secondary small text-decoration-none" onclick="window.scrollTo({top: 0, behavior: 'smooth'}); return false;">
+                        Back to top <i class="fas fa-arrow-up ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Main Application Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

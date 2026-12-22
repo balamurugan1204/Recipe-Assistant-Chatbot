@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Recipe Not Found - Recipe Assistant AI{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="card border-0 shadow-sm p-5 mx-auto" style="max-width: 600px; border-radius: 20px; background: white;">
+        <div class="brand-icon mx-auto mb-3" style="width: 70px; height: 70px; font-size: 2rem; background: #FFF1F2; color: #E11D48;">
+            <i class="fas fa-search"></i>
+        </div>
+        <h3 class="fw-bold mb-2">No Matching Recipe Found</h3>
+        <p class="text-muted mb-4">
+            {{ message or "Sorry, we couldn't find a matching recipe in the database. Ask our AI Chef or try our Pantry Matcher!" }}
+        </p>
+
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('views.home') }}" class="btn btn-secondary-custom btn-sm">
+                <i class="fas fa-home me-1"></i> Back to Home
+            </a>
+            <button class="btn btn-primary-custom btn-sm" onclick="document.getElementById('chatFab').click()">
+                <i class="fas fa-robot me-1"></i> Ask AI Chef
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

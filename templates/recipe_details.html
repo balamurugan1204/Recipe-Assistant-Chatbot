@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recipe.food_name }} - Recipe Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb & Actions -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{{ url_for('views.home') }}" class="btn btn-sm btn-outline-secondary rounded-pill">
+            <i class="fas fa-arrow-left me-1"></i> Back to Recipes
+        </a>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-danger rounded-pill btn-sm recipe-fav-btn {% if is_favorite %}active text-danger{% endif %}"
+                    data-recipe-id="{{ recipe.id }}" data-recipe-name="{{ recipe.food_name }}"
+                    style="position: static; width: auto; height: auto; padding: 6px 16px; border-radius: 9999px;">
+                <i class="{% if is_favorite %}fas{% else %}far{% endif %} fa-heart me-1"></i>
+                <span class="fav-text">{% if is_favorite %}Saved{% else %}Save Favorite{% endif %}</span>
+            </button>
+            <a href="{{ url_for('views.cooking_mode', recipe_id=recipe.id) }}" class="btn btn-primary-custom btn-sm">
+                <span class="me-1">👨‍🍳</span> Hands-Free Cooking Mode
+            </a>
+        </div>
+    </div>
+
+    <!-- Recipe Hero Banner -->
+    <div class="card border-0 shadow-sm overflow-hidden mb-4" style="border-radius: 20px; background: white;">
+        <div class="row g-0 align-items-center">
+            <div class="col-md-4 text-center p-4" style="background: linear-gradient(135deg, #FFF7ED, #FFEDD5);">
+                <img src="{{ url_for('static', filename='recipe.png') }}" alt="{{ recipe.food_name }}" style="max-height: 200px; filter: drop-shadow(0 10px 15px rgba(255, 100, 51, 0.2));">
+            </div>
+            <div class="col-md-8 p-4">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <span class="badge-tag badge-category">{{ recipe.category }}</span>
+                    <span class="badge-tag badge-diet">{{ recipe.dietary_preference }}</span>
+                    <span class="badge-tag badge-spice"><i class="fas fa-pepper-hot me-1"></i>{{ recipe.spice_level }} Spice</span>
+                    {% for b in badges %}
+                    <span class="badge-tag badge-protein">{{ b }}</span>
+                    {% endfor %}
+                </div>
+
+                <h1 class="fw-bold mb-2">{{ recipe.food_name }}</h1>
+                <p class="text-muted mb-4">{{ recipe.cooking_instructions }}</p>
+
+                <div class="d-flex flex-wrap gap-4 text-center">
+                    <div>
+                        <div class="fw-bold text-dark fs-5"><i class="far fa-clock text-primary me-1"></i>{{ recipe.cooking_time }}</div>
+                        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Minutes</small>
+                    </div>
+                    <div class="border-start ps-4">
+                        <div class="fw-bold text-dark fs-5" id="macroCalories">{{ recipe.calories }}</div>
+                        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Calories (kcal)</small>
+                    </div>
+                    <div class="border-start ps-4">
+                        <div class="fw-bold text-dark fs-5" id="macroProtein">{{ recipe.protein }}g</div>
+                        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Protein</small>
+                    </div>
+                    <div class="border-start ps-4">
+                        <div class="fw-bold text-dark fs-5" id="macroCarbs">{{ recipe.carbohydrates }}g</div>
+                        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Carbs</small>
+                    </div>
+                    <div class="border-start ps-4">
+                        <div class="fw-bold text-dark fs-5" id="macroFats">{{ recipe.fats }}g</div>
+                        <small class="text-muted text-uppercase" style="font-size: 0.7rem;">Fats</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Ingredients with Dynamic Serving Scaler -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: 20px; background: white;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0"><i class="fas fa-carrot text-warning me-2"></i>Ingredients</h4>
+                    <!-- Dynamic Serving Scaler -->
+                    <div class="btn-group btn-group-sm" role="group" id="servingScaler">
+                        <button type="button" class="btn btn-outline-secondary active" data-servings="2">2p</button>
+                        <button type="button" class="btn btn-outline-secondary" data-servings="4">4p</button>
+                        <button type="button" class="btn btn-outline-secondary" data-servings="6">6p</button>
+                        <button type="button" class="btn btn-outline-secondary" data-servings="8">8p</button>
+                    </div>
+                </div>
+                <small class="text-muted mb-3 d-block">Check items as you prepare. Scaler dynamically recalculates portions & macros.</small>
+
+                <ul class="list-group list-group-flush" id="ingredientsList">
+                    {% for ing in recipe.ingredients_list %}
+                    <li class="list-group-item px-0 py-2 d-flex align-items-center border-bottom-dashed">
+                        <input class="form-check-input me-3" type="checkbox" id="ing-{{ loop.index }}">
+                        <label class="form-check-label flex-grow-1" for="ing-{{ loop.index }}" style="cursor: pointer;">
+                            {{ ing }}
+                        </label>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <!-- Macro Doughnut Chart -->
+                <div class="mt-4 pt-3 border-top text-center">
+                    <h6 class="fw-bold mb-3 text-muted text-uppercase small">Macronutrient Distribution</h6>
+                    <div style="max-height: 180px; position: relative;" class="d-flex justify-content-center">
+                        <canvas id="macroChart" style="max-height: 180px; max-width: 180px;"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step-by-Step Guide -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm p-4 h-100" style="border-radius: 20px; background: white;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0"><i class="fas fa-list-ol text-primary me-2"></i>Preparation Guide</h4>
+                    <a href="{{ url_for('views.cooking_mode', recipe_id=recipe.id) }}" class="btn btn-sm btn-primary-custom">
+                        <i class="fas fa-microphone"></i> Voice Cooking Mode
+                    </a>
+                </div>
+
+                <div class="steps-flow mt-2">
+                    {% for step in recipe.steps %}
+                    <div class="d-flex gap-3 mb-4">
+                        <div class="flex-shrink-0">
+                            <span class="badge bg-primary-subtle text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px; font-size: 1rem;">
+                                {{ loop.index }}
+                            </span>
+                        </div>
+                        <div class="flex-grow-1 pt-1">
+                            <p class="mb-0 fs-6" style="line-height: 1.6;">{{ step }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. Interactive Macro Chart (Chart.js)
+    const ctx = document.getElementById('macroChart').getContext('2d');
+    const macroData = {
+        protein: {{ recipe.protein or 15 }},
+        carbs: {{ recipe.carbohydrates or 40 }},
+        fats: {{ recipe.fats or 10 }}
+    };
+
+    const macroChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Protein', 'Carbs', 'Fats'],
+            datasets: [{
+                data: [macroData.protein * 4, macroData.carbs * 4, macroData.fats * 9],
+                backgroundColor: ['#2A9D8F', '#F4A261', '#E76F51'],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { boxWidth: 12, font: { size: 11, family: 'Poppins' } }
+                }
+            },
+            cutout: '68%'
+        }
+    });
+
+    // 2. Dynamic Serving Scaler via AJAX API
+    const scalerButtons = document.querySelectorAll('#servingScaler button');
+    scalerButtons.forEach(btn => {
+        btn.addEventListener('click', async () => {
+            scalerButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const servings = btn.dataset.servings;
+            try {
+                const res = await fetch(`/api/v1/nutrition/scale?recipe_id={{ recipe.id }}&servings=${servings}`);
+                const data = await res.json();
+
+                if (data.status === 'success' && data.scaled_recipe) {
+                    const r = data.scaled_recipe;
+                    document.getElementById('macroCalories').innerText = r.calories;
+                    document.getElementById('macroProtein').innerText = r.protein + 'g';
+                    document.getElementById('macroCarbs').innerText = r.carbohydrates + 'g';
+                    document.getElementById('macroFats').innerText = r.fats + 'g';
+
+                    // Update Ingredients List
+                    const listEl = document.getElementById('ingredientsList');
+                    listEl.innerHTML = r.scaled_ingredients.map((ing, idx) => `
+                        <li class="list-group-item px-0 py-2 d-flex align-items-center border-bottom-dashed">
+                            <input class="form-check-input me-3" type="checkbox" id="ing-${idx}">
+                            <label class="form-check-label flex-grow-1" for="ing-${idx}" style="cursor: pointer;">
+                                ${escapeHtml(ing)}
+                            </label>
+                        </li>
+                    `).join('');
+
+                    // Update Chart Data
+                    macroChart.data.datasets[0].data = [r.protein * 4, r.carbohydrates * 4, r.fats * 9];
+                    macroChart.update();
+                    showToast(`Scaled to ${servings} servings!`, 'fa-calculator text-primary');
+                }
+            } catch (err) {
+                console.error('Scale error:', err);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

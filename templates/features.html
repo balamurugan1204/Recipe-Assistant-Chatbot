@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}System Architecture & Features - Recipe Assistant AI{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center max-w-700 mx-auto mb-5">
+        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill fw-bold">
+            Engineering Overview
+        </span>
+        <h2 class="fw-bold mt-2">Architecture & Feature Capabilities</h2>
+        <p class="text-muted">A full-stack culinary intelligence platform built with scalable data structures, clean relational schema, and conversational AI.</p>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: 20px;">
+                <div class="brand-icon mb-3" style="background: #FFF7ED; color: #EA580C;">
+                    <i class="fas fa-sitemap"></i>
+                </div>
+                <h5 class="fw-bold">Prefix Trie Autocompletion</h5>
+                <p class="text-muted small">
+                    Engineered an in-memory Prefix Tree (Trie) in Python. Recipes and ingredients are indexed in \(O(L)\) lookup time, providing instant search suggestions as the user types without database load.
+                </p>
+                <div class="mt-auto">
+                    <span class="badge bg-light text-dark border">Data Structures & Algorithms</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: 20px;">
+                <div class="brand-icon mb-3" style="background: #ECFDF5; color: #059669;">
+                    <i class="fas fa-boxes"></i>
+                </div>
+                <h5 class="fw-bold">Inverted Index Pantry Matcher</h5>
+                <p class="text-muted small">
+                    Tokens are inverted and mapped to dish sets. Jaccard overlap similarity ranks dishes by match percentage and isolates exact missing ingredients for fridge-based cooking.
+                </p>
+                <div class="mt-auto">
+                    <span class="badge bg-light text-dark border">Set Overlap / Jaccard</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: 20px;">
+                <div class="brand-icon mb-3" style="background: #EFF6FF; color: #2563EB;">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <h5 class="fw-bold">Macro-Targeted Optimizer</h5>
+                <p class="text-muted small">
+                    Heuristic greedy optimization selects complementary Morning, Afternoon, and Night meals to satisfy target daily caloric and protein budgets while respecting dietary preferences.
+                </p>
+                <div class="mt-auto">
+                    <span class="badge bg-light text-dark border">Heuristic Optimization</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: 20px;">
+                <div class="brand-icon mb-3" style="background: #FDF2F8; color: #DB2777;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h5 class="fw-bold">Hybrid Conversational AI</h5>
+                <p class="text-muted small">
+                    Multi-turn conversational assistant with intent routing (recipe lookup, substitutions, fridge search, timer guidance). Connects to Google Gemini API with seamless local NLP fallback.
+                </p>
+                <div class="mt-auto">
+                    <span class="badge bg-light text-dark border">NLP & LLM RAG</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: 20px;">
+                <div class="brand-icon mb-3" style="background: #FEF3C7; color: #D97706;">
+                    <i class="fas fa-database"></i>
+                </div>
+                <h5 class="fw-bold">DBMS & Relational Storage</h5>
+                <p class="text-muted small">
+                    Engineered with SQLAlchemy ORM and SQLite/PostgreSQL support. Normalized schema for Recipes, UserFavorites, MealPlans, and ChatLogs with indexed lookups on categories and times.
+                </p>
+                <div class="mt-auto">
+                    <span class="badge bg-light text-dark border">SQL & Database Normalization</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm p-4 h-100 bg-white" style="border-radius: 20px;">
+                <div class="brand-icon mb-3" style="background: #F0FDF4; color: #16A34A;">
+                    <i class="fas fa-microphone"></i>
+                </div>
+                <h5 class="fw-bold">Browser-Native Voice Engine</h5>
+                <p class="text-muted small">
+                    Replaced blocking server audio scripts with client-side Web Speech API. Supports microphone dictation (STT) and voice narration (TTS) directly inside the user's browser with interactive step timers.
+                </p>
+                <div class="mt-auto">
+                    <span class="badge bg-light text-dark border">Web Speech API</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

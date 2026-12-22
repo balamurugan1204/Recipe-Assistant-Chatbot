@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Recipe Assistant AI - Smart Culinary Assistant{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+    <!-- Clean, Decluttered Hero Section -->
+    <div class="hero-wrapper">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <div class="hero-tag">
+                    <span class="me-1">✨</span> AI-Powered Culinary Intelligence
+                </div>
+                <h1 class="hero-title">
+                    Cook Smarter with <br>
+                    <span class="gradient-text">Algorithmic Precision</span>
+                </h1>
+                <p class="hero-desc">
+                    Discover various curated recipes, match fridge ingredients instantly using an Inverted Index,
+                    optimize your daily macros, and cook hands-free with voice narration.
+                </p>
+
+                <!-- Search Input Form -->
+                <form action="{{ url_for('views.search_recipe') }}" method="POST" class="mb-3">
+                    <div class="input-group input-group-lg shadow-sm" style="max-width: 520px; border-radius: 9999px; overflow: hidden; border: 1px solid #CBD5E1; background: white;">
+                        <span class="input-group-text bg-white border-0 ps-3">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" name="recipe_name" class="form-control border-0 autocomplete-input fs-6" placeholder="Search dish (e.g. Dosa, Biryani, Pasta)..." required>
+                        <button class="btn btn-primary-custom px-4 border-0" type="submit">
+                            Search
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Quick Action Buttons -->
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('views.pantry_search') }}" class="btn btn-secondary-custom btn-sm">
+                        <i class="fas fa-box-open text-warning"></i> What's in my fridge?
+                    </a>
+                    <a href="{{ url_for('views.meal_planner') }}" class="btn btn-secondary-custom btn-sm">
+                        <i class="fas fa-calculator text-info"></i> Macro Meal Planner
+                    </a>
+                    <a href="{{ url_for('views.quick_recipes', bucket='under-15') }}" class="btn btn-secondary-custom btn-sm">
+                        <i class="fas fa-bolt text-danger"></i> Under 15 Mins
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-lg-5 text-center d-none d-lg-block">
+                <img src="{{ url_for('static', filename='recipe.png') }}" alt="Culinary AI" class="img-fluid" style="max-height: 280px; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.08));">
+            </div>
+        </div>
+    </div>
+
+    <!-- Trending Recipes Section (Decluttered Cards) -->
+    <div class="my-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h4 class="fw-bold mb-0">Featured & Trending Dishes</h4>
+                <small class="text-muted">Hand-picked selections from our curated culinary collection</small>
+            </div>
+            <a href="{{ url_for('views.dietary_filter') }}" class="btn btn-outline-secondary rounded-pill btn-sm">
+                View All <i class="fas fa-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-3">
+            {% for r in trending_recipes %}
+            <div class="col-lg-3 col-md-4 col-sm-6 col-recipe">
+                <div class="recipe-card">
+                    <div class="recipe-card-img-wrap">
+                        <img src="{{ url_for('static', filename='recipe.png') }}" alt="{{ r.food_name }}" class="recipe-card-img">
+                        <span class="recipe-badge-time">
+                            <i class="far fa-clock me-1"></i>{{ r.cooking_time }}m
+                        </span>
+                        <button class="recipe-fav-btn" data-recipe-id="{{ r.id }}" data-recipe-name="{{ r.food_name }}" title="Save to favorites">
+                            <i class="far fa-heart"></i>
+                        </button>
+                    </div>
+
+                    <div class="recipe-card-body">
+                        <div class="recipe-diet-indicator">
+                            <span class="diet-dot {% if 'non' in r.dietary_preference|lower %}non-veg{% else %}veg{% endif %}"></span>
+                            <span class="text-muted">{{ r.category }}</span>
+                        </div>
+
+                        <h5 class="recipe-card-title">{{ r.food_name }}</h5>
+
+                        <div class="recipe-meta-line">
+                            <span>🔥 {{ r.calories }} kcal</span>
+                            <span>•</span>
+                            <span>💪 {{ r.protein }}g pro</span>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-auto pt-2 border-top">
+                            <a href="{{ url_for('views.recipe_details', recipe_id=r.id) }}" class="btn btn-secondary-custom btn-sm flex-grow-1 text-center justify-content-center">
+                                Details
+                            </a>
+                            <a href="{{ url_for('views.cooking_mode', recipe_id=r.id) }}" class="btn btn-primary-custom btn-sm flex-grow-1 text-center justify-content-center">
+                                <i class="fas fa-play"></i> Cook
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

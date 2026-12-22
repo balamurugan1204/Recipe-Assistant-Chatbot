@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: recipe_assistant_ai
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_APP=app.py
+      - FLASK_DEBUG=False
+      - SECRET_KEY=recipe-assistant-super-secret-key-2026
+      - DATABASE_URL=sqlite:///recipes.db
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    volumes:
+      - ./recipes.db:/app/recipes.db
+    restart: unless-stopped
+
